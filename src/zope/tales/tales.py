@@ -610,10 +610,6 @@ class ExpressionEngine(object):
         else:
             type = "standard"
             expr = expression
-        try:
-            handler = self.types[type]
-        except KeyError:
-            raise CompilerError('Unrecognized expression type "%s".' % type)
         return handler(type, expr, self)
 
     def getContext(self, contexts=None, **kwcontexts):
