@@ -59,14 +59,6 @@ class SubPathExpr(object):
                 raise engine.getCompilerError()(
                     'Path element may not be empty in %r' % path)
             if element.startswith('?'):
-                if currentpath:
-                    compiledpath.append(tuple(currentpath))
-                    currentpath = []
-                if not _valid_name(element[1:]):
-                    raise engine.getCompilerError()(
-                        'Invalid variable name "%s"' % element[1:])
-                compiledpath.append(element[1:])
-            else:
                 match = namespace_re.match(element)
                 if match:
                     if currentpath:
@@ -85,6 +77,14 @@ class SubPathExpr(object):
                     currentpath.append(functionname)
                 else:
                     currentpath.append(element)
+            else:
+                if currentpath:
+                    compiledpath.append(tuple(currentpath))
+                    currentpath = []
+                if not _valid_name(element[1:]):
+                    raise engine.getCompilerError()(
+                        'Invalid variable name "%s"' % element[1:])
+                compiledpath.append(element[1:])
 
         if currentpath:
             compiledpath.append(tuple(currentpath))
