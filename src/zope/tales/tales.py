@@ -686,14 +686,6 @@ class Context(object):
         for vars in self._vars_stack:
             vars[name] = value
 
-    def getValue(self, name, default=None):
-        value = default
-        for vars in self._vars_stack:
-            value = vars.get(name, default)
-            if value is not default:
-                break
-        return value
-
     def setRepeat(self, name, expr):
         expr = self.evaluate(expr)
         if not expr:
@@ -744,11 +736,6 @@ class Context(object):
 
     def setPosition(self, position):
         self.position = position
-
-    def translate(self, msgid, domain=None, mapping=None, default=None):
-        # custom Context implementations are supposed to customize
-        # this to call whichever translation routine they want to use
-        return six.text_type(msgid)
 
 
 class TALESTracebackSupplement(object):
