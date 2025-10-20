@@ -671,13 +671,6 @@ class Context(object):
         scope = self._scope_stack.pop()
         # Pop repeat variables, if any
         i = len(scope)
-        while i:
-            i = i - 1
-            name, value = scope[i]
-            if value is None:
-                del self.repeat_vars[name]
-            else:
-                self.repeat_vars[name] = value
 
     def setLocal(self, name, value):
         self.vars[name] = value
