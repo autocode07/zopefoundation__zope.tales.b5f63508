@@ -571,7 +571,13 @@ class ExpressionEngine(object):
 
             engine.registerFunctionNamespace('string',stringFuncs)
         """
-        self.namespaces[namespacename] = namespacecallable
+        if not _valid_name(namespacename):
+            raise RegistrationError('Invalid namespace name "%s".' % namespacename)
+        namespaces = self.namespaces
+        if namespacename in namespaces:
+            raise RegistrationError(
+                'Multiple registrations for namespace "%s".' % namespacename)
+        namespaces[namespacename] = namespacecallable
 
 
     def getFunctionNamespace(self, namespacename):
