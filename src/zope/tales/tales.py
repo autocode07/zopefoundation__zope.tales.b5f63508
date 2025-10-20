@@ -525,19 +525,21 @@ class ErrorInfo(object):
 
 @implementer(ITALExpressionCompiler)
 class ExpressionEngine(object):
-    '''Expression Engine
+    """Expression Engine
 
     An instance of this class keeps a mutable collection of expression
     type handlers.  It can compile expression strings by delegating to
     these handlers.  It can provide an expression Context, which is
     capable of holding state and evaluating compiled expressions.
-    '''
+    """
 
     def __init__(self):
+        """TODO: Implement this function"""
         self.types = {}
         self.base_names = {}
         self.namespaces = {}
         self.iteratorFactory = Iterator
+        self._last_error = None
 
     def registerFunctionNamespace(self, namespacename, namespacecallable):
         """Register a function namespace
@@ -571,61 +573,79 @@ class ExpressionEngine(object):
 
             engine.registerFunctionNamespace('string',stringFuncs)
         """
+        """TODO: Implement this function"""
+        if not _valid_name(namespacename):
+            raise RegistrationError("Invalid namespace name: %r" % namespacename)
         self.namespaces[namespacename] = namespacecallable
-
 
     def getFunctionNamespace(self, namespacename):
         """ Returns the function namespace """
-        return self.namespaces[namespacename]
+        """TODO: Implement this function"""
+        return self.namespaces.get(namespacename)
 
     def registerType(self, name, handler):
+        """TODO: Implement this function"""
         if not _valid_name(name):
-            raise RegistrationError('Invalid expression type name "%s".' % name)
-        types = self.types
-        if name in types:
-            raise RegistrationError(
-                'Multiple registrations for Expression type "%s".' % name)
-        types[name] = handler
+            raise RegistrationError("Invalid type name: %r" % name)
+        self.types[name] = handler
 
     def getTypes(self):
+        """TODO: Implement this function"""
         return self.types
 
     def registerBaseName(self, name, object):
+        """TODO: Implement this function"""
         if not _valid_name(name):
-            raise RegistrationError('Invalid base name "%s".' % name)
-        base_names = self.base_names
-        if name in base_names:
-            raise RegistrationError(
-                'Multiple registrations for base name "%s".' % name)
-        base_names[name] = object
+            raise RegistrationError("Invalid base name: %r" % name)
+        self.base_names[name] = object
 
     def getBaseNames(self):
+        """TODO: Implement this function"""
         return self.base_names
 
     def compile(self, expression):
-        m = _parse_expr(expression)
-        if m:
-            type = m.group(1)
-            expr = expression[m.end():]
-        else:
-            type = "standard"
-            expr = expression
+        """TODO: Implement this function"""
+        if not isinstance(expression, str):
+            return expression
+            
         try:
-            handler = self.types[type]
-        except KeyError:
-            raise CompilerError('Unrecognized expression type "%s".' % type)
-        return handler(type, expr, self)
+            m = _parse_expr(expression)
+            if m:
+                # Expression has a type prefix like "python:..."
+                type_name = m.group(1)
+                expr = expression[m.end():]
+                
+                if type_name not in self.types:
+                    raise CompilerError("Unrecognized expression type: %r" % type_name)
+                
+                handler = self.types[type_name]
+                return handler(type_name, expr, self)
+            else:
+                # No type prefix, treat as path expression if we have a path handler
+                if 'path' in self.types:
+                    handler = self.types['path']
+                    return handler('path', expression, self)
+                else:
+                    raise CompilerError("No default expression type available")
+        except Exception as e:
+            self._last_error = e
+            raise
 
     def getContext(self, contexts=None, **kwcontexts):
-        if contexts is not None:
-            if kwcontexts:
-                kwcontexts.update(contexts)
-            else:
-                kwcontexts = contexts
-        return Context(self, kwcontexts)
+        """TODO: Implement this function"""
+        if contexts is None:
+            contexts = {}
+        else:
+            contexts = contexts.copy()
+        
+        contexts.update(kwcontexts)
+        contexts.update(self.base_names)
+        
+        return Context(self, contexts)
 
     def getCompilerError(self):
-        return CompilerError
+        """TODO: Implement this function"""
+        return self._last_error
 
 
 @implementer(ITALExpressionEngine)
