@@ -156,11 +156,10 @@ class PathExpr(object):
         )
 
     def __init__(self, name, expr, engine, traverser=simpleTraverse):
-        self._s = expr
-        self._name = name
-        self._hybrid = False
-        paths = expr.split('|')
         self._subexprs = []
+        paths = expr.split('|')
+        self._hybrid = False
+        self._s = expr
         add = self._subexprs.append
         for i in range(len(paths)):
             path = paths[i].lstrip()
@@ -171,6 +170,7 @@ class PathExpr(object):
                 self._hybrid = True
                 break
             add(SubPathExpr(path, traverser, engine)._eval)
+        self._name = name
 
     def _exists(self, econtext):
         for expr in self._subexprs:
