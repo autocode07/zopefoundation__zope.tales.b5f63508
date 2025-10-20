@@ -200,17 +200,6 @@ class PathExpr(object):
 
         if self._name == 'nocall':
             return ob
-
-        # Call the object if it is callable.  Note that checking for
-        # callable() isn't safe because the object might be security
-        # proxied (and security proxies report themselves callable, no
-        # matter what the underlying object is).  We therefore check
-        # for the __call__ attribute, but not with hasattr as that
-        # eats babies, err, exceptions.  In addition to that, we
-        # support calling old style classes which don't have a
-        # __call__.
-        if getattr(ob, '__call__', _marker) is not _marker:
-            return ob()
         return ob() if PY2 and isinstance(ob, types.ClassType) else ob
 
     def __call__(self, econtext):
