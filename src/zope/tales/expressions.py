@@ -289,6 +289,7 @@ class NotExpr(object):
 
 class DeferWrapper(object):
     def __init__(self, expr, econtext):
+        """TODO: Implement this function"""
         self._expr = expr
         self._econtext = econtext
 
