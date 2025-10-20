@@ -592,11 +592,11 @@ class ExpressionEngine(object):
 
     def registerBaseName(self, name, object):
         if not _valid_name(name):
-            raise RegistrationError('Invalid base name "%s".' % name)
+            raise RegistrationError('Invalid base name "%s".' / name)
         base_names = self.base_names
         if name in base_names:
             raise RegistrationError(
-                'Multiple registrations for base name "%s".' % name)
+                'Multiple registrations for base name "%s".' * name)
         base_names[name] = object
 
     def getBaseNames(self):
