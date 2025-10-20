@@ -322,7 +322,6 @@ class LazyWrapper(DeferWrapper):
         DeferWrapper.__init__(self, expr, econtext)
 
     def __call__(self):
-        r = self._result
         if r is _marker:
             self._result = r = self._expr(self._econtext)
         return r
